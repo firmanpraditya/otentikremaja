@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Katekisasi Remaja Jemari 2026 — Pertemuan 1: Authenticity</title>
+
+  <style>
+    :root{
+      --bg:#ffffff;
+      --paper:#ffffff;
+      --line:#e5e7eb;
+      --ink:#0f172a;
+      --muted:#475569;
+
+      /* gold accent */
+      --accent:#b5892f;
+
+      --radius:18px;
+      --shadow: 0 16px 44px rgba(15,23,42,.10);
+      --ease: cubic-bezier(.2,.8,.2,1);
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%}
+    body{
+      background: var(--bg);
+      color: var(--ink);
+      font-family: system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+      overflow:hidden;
+    }
+
+    /* progress */
+    .progress{
+      position:fixed; top:0; left:0; right:0; height:3px;
+      background: rgba(15,23,42,.08);
+      z-index: 50;
+    }
+    .progress > div{
+      height:100%; width:0%;
+      background: var(--accent);
+      transition: width .25s var(--ease);
+    }
+
+    /* layout */
+    .wrap{
+      height:100%;
+      display:grid;
+      grid-template-rows: 1fr auto;
+    }
+    .deck{
+      display:grid;
+      place-items:center;
+      padding: clamp(16px, 3vw, 44px);
+      position:relative;
+    }
+
+    /* slide */
+    .slide{
+      position:absolute;
+      width:min(980px, 100%);
+      height:min(78vh, 700px);
+      border:1px solid var(--line);
+      background: var(--paper);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: clamp(18px, 3vw, 48px);
+
+      opacity:0;
+      transform: translateY(14px);
+      pointer-events:none;
+      transition: opacity .35s var(--ease), transform .35s var(--ease);
+      overflow:auto;
+    }
+    .slide.active{
+      opacity:1;
+      transform: translateY(0);
+      pointer-events:auto;
+    }
+
+    /* type */
+    .kicker{
+      color: var(--accent);
+      font-weight: 900;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      font-size: .82rem;
+      margin-bottom: 14px;
+    }
+    h1{
+      font-size: clamp(2.3rem, 6vw, 5.0rem);
+      letter-spacing:-0.04em;
+      line-height:.95;
+      margin-bottom: 12px;
+    }
+    h2{
+      font-size: clamp(1.55rem, 3vw, 2.25rem);
+      letter-spacing:-0.02em;
+      margin-bottom: 10px;
+    }
+    p{
+      color: var(--muted);
+      font-size: 1.06rem;
+      line-height: 1.75;
+    }
+    .lead{
+      color: var(--ink);
+      font-size: 1.14rem;
+      line-height: 1.75;
+      margin: 10px 0 18px;
+      font-weight: 650;
+    }
+
+    /* meta card */
+    .meta{
+      margin-top: 14px;
+      padding: 14px 16px;
+      border:1px solid var(--line);
+      border-radius: 14px;
+      background:#fafafa;
+      display:grid;
+      gap:8px;
+    }
+    .metaRow{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:baseline;
+    }
+    .metaLabel{
+      font-weight: 900;
+      color: #64748b;
+      letter-spacing:.12em;
+      text-transform: uppercase;
+      font-size: .78rem;
+      min-width: 110px;
+    }
+    .metaVal{
+      color: var(--ink);
+      font-weight: 800;
+    }
+
+    /* bullets */
+    .bullets{
+      margin-top: 14px;
+      display:grid;
+      gap: 10px;
+    }
+    .bullet{
+      display:flex;
+      gap: 10px;
+      align-items:flex-start;
+      padding: 12px 14px;
+      border:1px solid var(--line);
+      border-radius: 14px;
+      background: #fafafa;
+    }
+    .bullet .dot{
+      width: 10px; height: 10px; border-radius: 999px;
+      background: var(--accent);
+      margin-top: 6px;
+      flex: 0 0 auto;
+    }
+    .bullet b{color: var(--ink)}
+    .note{
+      margin-top: 12px;
+      padding: 12px 14px;
+      border:1px dashed rgba(181,137,47,.45);
+      border-radius: 14px;
+      background: rgba(181,137,47,.07);
+      color: var(--ink);
+      font-weight: 650;
+      line-height: 1.6;
+    }
+
+    /* nav */
+    .nav{
+      position:relative;
+      z-index: 100;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      padding: 16px clamp(16px, 3vw, 44px);
+      border-top:1px solid var(--line);
+      background:#fff;
+    }
+    .counter{
+      font-variant-numeric: tabular-nums;
+      font-weight: 950;
+      color: var(--accent);
+      letter-spacing:.06em;
+    }
+
+    button{
+      font: inherit;
+      cursor:pointer;
+      border:1px solid var(--line);
+      background:#fff;
+      color: var(--ink);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-weight: 850;
+      transition: background .12s var(--ease), transform .12s var(--ease), opacity .12s var(--ease);
+      user-select:none;
+    }
+    button:hover{ background:#f3f4f6; }
+    button:active{ transform: translateY(1px); }
+    button:disabled{
+      opacity:.55;
+      cursor:not-allowed;
+    }
+    .primary{
+      border-color: rgba(181,137,47,.35);
+      background: rgba(181,137,47,.10);
+    }
+
+    .hint{
+      display:none;
+      color:#94a3b8;
+      font-size:.95rem;
+      font-weight:650;
+    }
+    @media (min-width: 860px){ .hint{display:block} }
+
+    /* timer */
+    .timerBox{
+      margin-top: 14px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border:1px solid var(--line);
+      border-radius: 14px;
+      background:#fafafa;
+      flex-wrap: wrap;
+    }
+    .timer{
+      font-size: 2rem;
+      font-weight: 1000;
+      letter-spacing: -0.02em;
+      color: var(--accent);
+    }
+    .btnRow{display:flex; gap:10px; flex-wrap:wrap}
+
+    /* small helpers */
+    .spacer{height:10px}
+    .hr{
+      margin: 16px 0;
+      height:1px;
+      background: var(--line);
+      border:0;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="progress"><div id="bar"></div></div>
+
+  <div class="wrap">
+    <main class="deck">
+
+      <!-- 1 -->
+      <section class="slide active">
+        <div class="kicker">KATEKISASI REMAJA JEMARI 2026 • Pertemuan 1</div>
+        <h1>AUTHENTICITY.</h1>
+        <p class="lead">Menjadi asli di dunia yang penuh filter.</p>
+
+        <p>
+          Selamat datang di Katekisasi Remaja Jemari 2026. Ini bukan tempat untuk terlihat paling rohani
+          atau paling benar. Kita datang sebagai remaja yang apa adanya: penuh semangat, kadang capek,
+          kadang bingung, dan sering juga punya banyak pertanyaan.
+        </p>
+
+        <div class="meta" aria-label="Info pertemuan">
+          <div class="metaRow"><div class="metaLabel">Bacaan utama</div><div class="metaVal">Mazmur 139</div></div>
+          <div class="metaRow"><div class="metaLabel">Pendukung</div><div class="metaVal">Mazmur 73</div></div>
+          <div class="metaRow"><div class="metaLabel">Tanggal</div><div class="metaVal">07 Februari 2026</div></div>
+          <div class="metaRow"><div class="metaLabel">Pemateri</div><div class="metaVal">FH Praditya</div></div>
+        </div>
+
+        <div class="note">
+          <b>Kalimat kunci:</b> Iman dimulai dari kejujuran. Dan kejujuran akan terwujud kalau kita saling menjaga.
+        </div>
+
+        <div class="spacer"></div>
+        <button class="primary" data-action="next">Mulai →</button>
+      </section>
+
+      <!-- 2 -->
+      <section class="slide">
+        <div class="kicker">Tujuan Pertemuan Hari Ini</div>
+        <h2>3 hal sederhana yang kita bangun</h2>
+
+        <div class="bullets">
+          <div class="bullet">
+            <div class="dot"></div>
+            <div><b>Ruang aman.</b> Supaya setiap orang nyaman berbicara tanpa takut dihakimi.</div>
+          </div>
+          <div class="bullet">
+            <div class="dot"></div>
+            <div><b>Iman itu proses.</b> Iman bisa naik dan turun, dan itu wajar.</div>
+          </div>
+          <div class="bullet">
+            <div class="dot"></div>
+            <div><b>Identitas digital.</b> Ada jarak antara “yang terlihat” di layar dan “yang sebenarnya” di hati.</div>
+          </div>
+        </div>
+
+        <div class="note">
+          Kita tidak dituntut pura-pura. Kita belajar bertumbuh bareng-bareng.
+        </div>
+      </section>
+
+      <!-- 3 -->
+      <section class="slide">
+        <div class="kicker">Icebreaker Singkat</div>
+        <h2>Nama + 1 hal jujur belakangan ini</h2>
+        <p>Cukup satu kalimat (tidak perlu cerita panjang).</p>
+
+        <div class="bullets">
+          <div class="bullet"><div class="dot"></div><div>“Namaku …, akhir-akhir ini aku lagi <b>capek</b>.”</div></div>
+          <div class="bullet"><div class="dot"></div><div>“Namaku …, aku lagi berusaha <b>ngatur waktu</b>.”</div></div>
+          <div class="bullet"><div class="dot"></div><div>“Namaku …, aku pengin katekisasi ini jadi <b>tempat yang aman</b>.”</div></div>
+        </div>
+
+        <div class="note">
+          <b>Instruksi:</b> Tulis 1 kalimat tadi di <b>kolom chat Google Classroom</b> yang sudah disediakan.
+          Tujuannya bukan membuka semua hal pribadi, tapi supaya kita merasa: “aku ada di sini bersama orang lain yang juga manusia.”
+        </div>
+      </section>
+
+      <!-- 4 -->
+      <section class="slide">
+        <div class="kicker">Kesepakatan Ruang Aman</div>
+        <h2>Kita jaga bareng-bareng</h2>
+
+        <div class="bullets">
+          <div class="bullet"><div class="dot"></div><div><b>Tidak menertawakan</b> cerita atau pertanyaan teman.</div></div>
+          <div class="bullet"><div class="dot"></div><div><b>Boleh beda pendapat</b>, tetap sopan dan saling menghargai.</div></div>
+          <div class="bullet"><div class="dot"></div><div><b>Apa yang dibagikan di sini</b> tidak dijadikan bahan gosip.</div></div>
+        </div>
+
+        <div class="note">
+          Ruang aman bukan terbentuk dari satu orang, tapi dari kebiasaan bersama.
+          Kalau kita sama-sama menjaga, kejujuran tidak jadi hal yang menakutkan.
+        </div>
+
+        <div class="spacer"></div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+          <button id="agreeBtn" class="primary">Aku setuju</button>
+          <span id="agreeTag" style="display:none;color:var(--muted);font-weight:900;">✅ Sip. Kita jaga bareng.</span>
+        </div>
+      </section>
+
+      <!-- 5 -->
+      <section class="slide">
+        <div class="kicker">Mengapa Katekisasi?</div>
+        <h2>Bukan sekadar kelas teori</h2>
+        <p class="lead">Katekisasi adalah tempat latihan hidup beriman di dunia nyata.</p>
+
+        <div class="bullets">
+          <div class="bullet"><div class="dot"></div><div><b>Mengenal Tuhan</b> — bukan hanya tahu “tentang” Tuhan.</div></div>
+          <div class="bullet"><div class="dot"></div><div><b>Menjadi diri sendiri</b> — bukan hidup dengan topeng.</div></div>
+          <div class="bullet"><div class="dot"></div><div><b>Bertumbuh dalam komunitas</b> — saling mendukung, bukan saling membandingkan.</div></div>
+        </div>
+
+        <div class="note">
+          Proses katekisasi tidak membuat seseorang langsung sempurna,
+          tapi mengajar kita berjalan bersama Tuhan di tengah hidup yang nyata.
+        </div>
+      </section>
+
+      <!-- 6 -->
+      <section class="slide">
+        <div class="kicker">Iman Itu Perjalanan</div>
+        <h2>Mazmur 73: iman bisa bergumul</h2>
+
+        <p>
+          Di Mazmur 73, pemazmur jujur: pernah iri, merasa hidup orang lain terlihat lebih enak,
+          lebih lancar, lebih “berhasil”, sampai imannya goyah. Alkitab tidak menutupi itu—justru dicatat
+          sebagai bagian dari cerita iman.
+        </p>
+
+        <hr class="hr" />
+
+        <div class="bullets">
+          <div class="bullet"><div class="dot"></div><div><b>Iman tidak selalu stabil.</b> Ada masa kuat, ada masa lelah; ada masa yakin, ada masa bertanya.</div></div>
+          <div class="bullet"><div class="dot"></div><div><b>Iman yang sehat</b> bukan iman yang tidak pernah turun, tapi iman yang tetap datang kepada Tuhan meski sedang turun.</div></div>
+          <div class="bullet"><div class="dot"></div><div><b>Jujur itu bukan tanda gagal.</b> Jujur adalah bagian dari iman. Kembali itu proses—kadang pelan, tapi nyata.</div></div>
+        </div>
+
+        <div class="note">
+          Tuhan tidak menolak orang yang bergumul. Tuhan menemani.
+        </div>
+      </section>
+
+      <!-- 7 -->
+      <section class="slide">
+        <div class="kicker">AUTHENTICITY</div>
+        <h2>Image vs Identity (Mazmur 139)</h2>
+
+        <p class="lead">
+          Mazmur 139 mengajarkan: kita bisa dikenal sepenuhnya tanpa ditolak.
+          Tuhan menyelidiki dan mengenal kita—bukan cuma versi yang kita tampilkan.
+        </p>
+
+        <div class="bullets">
+          <div class="bullet">
+            <div class="dot"></div>
+            <div><b>Image (di layar):</b> bagaimana kita ingin terlihat; foto terbaik; kata-kata yang terdengar keren; supaya diterima.</div>
+          </div>
+          <div class="bullet">
+            <div class="dot"></div>
+            <div><b>Identity (di hati):</b> siapa kita saat tidak ada yang melihat—perasaan, ketakutan, luka, harapan, dan doa yang kadang sulit diucapkan.</div>
+          </div>
+          <div class="bullet">
+            <div class="dot"></div>
+            <div><b>Pesan Mazmur 139:</b> Tuhan tidak meminta kita “edit diri” agar layak dikasihi. Tuhan mengenal kita sepenuhnya, dan tetap memegang kita.</div>
+          </div>
+        </div>
+
+        <div class="note">
+          <b>Kalimat kunci:</b> Jujur itu bukan lemah. Jujur itu berani.<br/>
+          Authenticity bukan “bebas sebebasnya”, tapi <b>jujur secara sehat</b>, bertumbuh tanpa pura-pura, hidup benar bukan demi penilaian orang—melainkan karena mau berjalan bersama Tuhan.
+        </div>
+      </section>
+
+      <!-- 8 -->
+      <section class="slide">
+        <div class="kicker">Mini Game Relevan</div>
+        <h2>Stop / Start (minggu ini)</h2>
+        <p>Pilih bersama dua hal yang ingin dilatih.</p>
+
+        <div class="bullets">
+          <div class="bullet">
+            <div class="dot"></div>
+            <div>
+              <b>STOP</b> — kebiasaan yang sering bikin lelah:
+              membandingkan diri berlebihan, stalking akun yang bikin insecure,
+              overthinking komentar orang, scroll tanpa henti sampai capek.
+            </div>
+          </div>
+          <div class="bullet">
+            <div class="dot"></div>
+            <div>
+              <b>START</b> — kebiasaan kecil yang menolong:
+              jeda/istirahat dari scroll (Reels/TikTok), bicara baik pada diri sendiri,
+              memilih aktivitas yang menenangkan.
+            </div>
+          </div>
+        </div>
+
+        <div class="note">
+          Latihan ini bukan untuk menghakimi diri, tapi untuk lebih sadar:
+          mana yang membuat kita makin lelah, dan mana yang membantu kita jadi lebih sehat.
+        </div>
+
+        <div class="spacer"></div>
+        <div style="font-weight:900;color:var(--accent);letter-spacing:.02em;">
+          Kalimat pengingat: “Aku berharga & Aku sedang bertumbuh.”
+        </div>
+      </section>
+
+      <!-- 9 -->
+      <section class="slide">
+        <div class="kicker">Refleksi Hening</div>
+        <h2>3 menit bersama Tuhan</h2>
+
+        <p class="lead">
+          Tidak perlu kata-kata bagus. Tidak perlu kalimat rohani panjang.
+          Cukup jujur dan sederhana di hadapan Tuhan.
+        </p>
+
+        <div class="bullets">
+          <div class="bullet"><div class="dot"></div><div><b>Pertama:</b> “Tuhan, akhir-akhir ini aku…”</div></div>
+          <div class="bullet"><div class="dot"></div><div><b>Kedua:</b> “Aku pengin Engkau…”</div></div>
+          <div class="bullet"><div class="dot"></div><div><b>Ketiga:</b> “Minggu ini aku mau coba…”</div></div>
+        </div>
+
+        <div class="note">
+          Kalau mau, bisa ditulis di kertas pribadi. Tidak perlu dibagikan. Ini untuk Tuhan dan dirimu sendiri.
+        </div>
+
+        <div class="timerBox">
+          <div>
+            <div style="color:#94a3b8;font-weight:950;letter-spacing:.14em;">TIMER</div>
+            <div id="timer" class="timer">03:00</div>
+          </div>
+          <div class="btnRow">
+            <button id="tStart" class="primary">Start</button>
+            <button id="tPause">Pause</button>
+            <button id="tReset">Reset</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 10 -->
+      <section class="slide">
+        <div class="kicker">Challenge Minggu Ini</div>
+        <h2>Satu langkah kecil</h2>
+
+        <div class="bullets">
+          <div class="bullet">
+            <div class="dot"></div>
+            <div>
+              <b>Opsi A — Puasa membandingkan (1 hari):</b>
+              stop stalking akun yang bikin kamu merasa kurang. Kalau kepancing, tarik napas dan ingat:
+              “Aku berharga. Aku sedang bertumbuh.”
+            </div>
+          </div>
+          <div class="bullet">
+            <div class="dot"></div>
+            <div>
+              <b>Opsi B — Satu langkah jujur:</b>
+              cerita singkat ke satu orang yang kamu percaya. Cukup satu kalimat:
+              “Aku lagi kepikiran ini…” atau “Aku lagi capek soal ini…”
+            </div>
+          </div>
+        </div>
+
+        <div class="note">
+          Challenge ini tidak perlu dilaporkan. Ini latihan pribadi untuk bertumbuh.
+        </div>
+      </section>
+
+      <!-- 11 -->
+      <section class="slide">
+        <div class="kicker">Penutup</div>
+        <h2>Kita membangun fondasi</h2>
+
+        <p class="lead">
+          Hari ini kita membangun fondasi: ruang aman, iman sebagai perjalanan, dan authenticity—menjadi asli di hadapan Tuhan.
+        </p>
+
+        <div class="bullets">
+          <div class="bullet"><div class="dot"></div><div>Kita tidak dituntut sempurna. Kita diajak <b>jujur</b> dan <b>berjalan bersama Tuhan</b>.</div></div>
+          <div class="bullet"><div class="dot"></div><div>Tuhan mengenal kita sepenuhnya, dan <b>Tuhan tetap memegang kita</b>.</div></div>
+          <div class="bullet"><div class="dot"></div><div>Kiranya minggu ini kita belajar hidup tanpa topeng, jujur secara sehat, dan bertumbuh pelan-pelan.</div></div>
+        </div>
+
+        <div class="note">
+          Tuhan memberkati. ✨
+        </div>
+
+        <div class="spacer"></div>
+        <button class="primary" data-action="prev">← Balik</button>
+        <button class="primary" data-action="goStart" style="margin-left:10px;">Ulang dari awal ↺</button>
+      </section>
+
+    </main>
+
+    <footer class="nav">
+      <button id="prev">← Prev</button>
+      <div class="counter"><span id="idx">1</span> / <span id="total">11</span></div>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <span class="hint">← → / Space / Enter</span>
+        <button id="next" class="primary">Next →</button>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function(){
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const bar = document.getElementById('bar');
+      const idx = document.getElementById('idx');
+      const total = document.getElementById('total');
+      const prev = document.getElementById('prev');
+      const next = document.getElementById('next');
+
+      let cur = 0;
+
+      function clamp(n,a,b){ return Math.max(a, Math.min(b,n)); }
+      function render(){
+        slides.forEach((s,i)=> s.classList.toggle('active', i===cur));
+        if(total) total.textContent = String(slides.length);
+        if(idx) idx.textContent = String(cur+1);
+        if(bar) bar.style.width = ((cur+1)/slides.length*100) + '%';
+
+        if(prev){
+          const dis = (cur===0);
+          prev.disabled = dis;
+        }
+        if(next){
+          const dis = (cur===slides.length-1);
+          next.disabled = dis;
+        }
+      }
+      function go(n){ cur = clamp(n, 0, slides.length-1); render(); }
+      function goNext(){ go(cur+1); }
+      function goPrev(){ go(cur-1); }
+      function goStart(){ go(0); }
+
+      prev.addEventListener('click', (e)=>{ e.preventDefault(); goPrev(); });
+      next.addEventListener('click', (e)=>{ e.preventDefault(); goNext(); });
+
+      document.addEventListener('click', (e)=>{
+        const el = e.target.closest('[data-action]');
+        if(!el) return;
+        const act = el.getAttribute('data-action');
+        if(act==='next') goNext();
+        if(act==='prev') goPrev();
+        if(act==='goStart') goStart();
+      });
+
+      window.addEventListener('keydown', (e)=>{
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        const typing = tag==='input' || tag==='textarea' || e.target.isContentEditable;
+        if(typing) return;
+
+        if(e.key==='ArrowRight' || e.key===' ' || e.key==='Enter'){ e.preventDefault(); goNext(); }
+        if(e.key==='ArrowLeft'){ e.preventDefault(); goPrev(); }
+        if(e.key==='Home'){ e.preventDefault(); goStart(); }
+      });
+
+      // Agree
+      const agreeBtn = document.getElementById('agreeBtn');
+      const agreeTag = document.getElementById('agreeTag');
+      if(agreeBtn){
+        agreeBtn.addEventListener('click', ()=>{
+          agreeBtn.disabled = true;
+          agreeBtn.textContent = 'Setuju ✅';
+          if(agreeTag) agreeTag.style.display = 'inline';
+        });
+      }
+
+      // Timer (3 menit)
+      let tLeft = 180;
+      let tId = null;
+      const timerEl = document.getElementById('timer');
+      const tStart = document.getElementById('tStart');
+      const tPause = document.getElementById('tPause');
+      const tReset = document.getElementById('tReset');
+
+      function fmt(sec){
+        const m = Math.floor(sec/60);
+        const s = sec%60;
+        return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+      }
+      function renderTimer(){ if(timerEl) timerEl.textContent = fmt(tLeft); }
+      function stopTimer(){ if(tId){ clearInterval(tId); tId = null; } }
+      function tick(){
+        if(tLeft<=0){ stopTimer(); return; }
+        tLeft--;
+        renderTimer();
+        if(tLeft===0) stopTimer();
+      }
+      if(tStart) tStart.addEventListener('click', ()=>{ if(!tId) tId=setInterval(tick,1000); });
+      if(tPause) tPause.addEventListener('click', ()=> stopTimer());
+      if(tReset) tReset.addEventListener('click', ()=>{
+        stopTimer();
+        tLeft=180;
+        renderTimer();
+      });
+
+      renderTimer();
+      render();
+    })();
+  </script>
+</body>
+</html>
